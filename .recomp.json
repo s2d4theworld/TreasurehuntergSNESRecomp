@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "treasurehunterg",
+  "system": "SNES",
+  "type": "recomp",
+  "toolchain": "snesrecomp",
+  "status": "exploring",
+  "project": "TreasurehuntergSNESRecomp",
+  "original": {
+    "region": "JPN",
+    "sha1": "2fd4acdf34424a85b9371ab9bf0438de1d8f72c5"
+  }
+}
