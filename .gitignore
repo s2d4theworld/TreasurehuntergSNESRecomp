@@ -24,4 +24,9 @@
 /config.ini
 /input.ini
 
+# Local agent notes and run logs
+/.hermes/
+/build.log
+/last_run_report.json
+
 .DS_Store
