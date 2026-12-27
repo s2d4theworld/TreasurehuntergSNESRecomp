@@ -36,12 +36,14 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
     "Mod package loader + trusted plugins (required for every title)" FORCE)
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
+# The Widescreen setting (Phase 1 plumbing; the widening is Phase 3).
 add_executable(TreasurehuntergSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
     src/host_contract.c
     src/game_rtl.c
     src/gen_stubs.c
+    src/thg_widescreen.c
 )
 
 # ROM identity. rom_identity.txt is the one place the digests live: the build

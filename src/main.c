@@ -28,6 +28,7 @@
 #include "host_main.h"
 #include "game_rtl.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
+#include "thg_widescreen.h"           /* the Widescreen setting (Phase 1 plumbing) */
 
 #ifndef __ANDROID__
 #define SDL_MAIN_HANDLED 1
@@ -56,6 +57,18 @@ static const SnesDesktopHostGame kGameHost = {
     /* Battery-backed SRAM shows the launcher's SAVES panel. Leave NULL for a
      * title without one. The path is exe-relative. */
     .sram_path           = "saves/save.srm",
+    /* The in-game settings menu (Escape, or [Controller] SettingsGesture). The
+     * host lists its own display/audio/system rows; the Widescreen row and its
+     * shape come from the mod below. Without this the menu is not registered
+     * at all and the Escape key does not open it. */
+    .settings_menu       = 1,
+    /* The Widescreen capability and its mod: default off, whole-game scope
+     * when on, original 4:3 when off. The widening itself is Phase 3; see
+     * src/thg_widescreen.c. */
+    .widescreen_supported = 1,
+    .widescreen_mod      = ThgWidescreenMod,
+    /* Load the saved Widescreen choice before the first frame. */
+    .after_config        = ThgWidescreenAfterConfig,
 };
 
 #ifndef __ANDROID__
