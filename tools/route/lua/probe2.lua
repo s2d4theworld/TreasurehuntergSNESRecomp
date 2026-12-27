@@ -1,0 +1,11 @@
+-- Input probe, later in the boot: let the title/intro settle, then test Start/A.
+print("p2_start", wram_summary())
+wait_frames(600)
+print("p2_idle600", wram_summary())
+wait_frames(300)
+print("p2_idle900", wram_summary())
+press({Start = true}, 4, 120)
+print("p2_after_start", wram_summary())
+press({A = true}, 4, 120)
+print("p2_after_A", wram_summary())
+print("p2_done")

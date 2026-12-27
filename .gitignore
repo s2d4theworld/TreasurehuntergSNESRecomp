@@ -27,6 +27,10 @@
 # Local agent notes and run logs
 /.hermes/
 /build.log
+/build-lua.log
+/configure-lua.log
+/rebuild.log
+/route-probe.log
 /last_run_report.json
 
 .DS_Store
