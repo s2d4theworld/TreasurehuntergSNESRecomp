@@ -46,3 +46,30 @@ function save_state(path)
   savestate.save(path)
   emu.frameadvance()
 end
+
+function read_u8(addr)
+  local b = mainmemory.readbyterange(addr, 1)
+  return b[0]
+end
+
+function read_u16(addr)
+  local b = mainmemory.readbyterange(addr, 2)
+  return b[0] + b[1] * 256
+end
+
+function wait_until(pred, timeout, interval)
+  timeout = timeout or 300
+  interval = interval or 4
+  local waited = 0
+  while waited < timeout do
+    if pred() then return true, waited end
+    for i = 1, interval do emu.frameadvance() end
+    waited = waited + interval
+  end
+  return false, waited
+end
+
+function check(name, cond)
+  if not cond then error("CHECK FAILED: " .. name) end
+  print("check ok: " .. name)
+end

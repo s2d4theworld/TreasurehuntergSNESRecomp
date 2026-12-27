@@ -31,6 +31,7 @@
 /configure-lua.log
 /rebuild.log
 /route-probe.log
+/work/
 /last_run_report.json
 
 .DS_Store
