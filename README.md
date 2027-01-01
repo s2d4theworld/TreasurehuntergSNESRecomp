@@ -33,45 +33,13 @@ With these defaults, the present path shows the original picture. Picture
 filters and smooth motion change presentation only. They do not change
 simulation, collision, AI, RNG or save data.
 
-## Optional English translation (config switch)
+## Translation credit
 
-The port supports Metalhawk's English Translation (Post Beta 2) for the
-Japanese base ROM. The host verifies the Japanese ROM against `rom_identity.txt`
-and applies the patch to the loaded game image at boot, before frame 1. No
-translation data, IPS patch, or translated ROM ships in this repository or a
-release.
-
-Setup:
-
-1. Download "Treasure Hunter G" English Post Beta 2 from
-   <https://www.romhacking.net/translations/490/> (`thghawkbeta2.zip`).
-2. Extract `THG.IPS` into `<exe-dir>/translations/THG.IPS`.
-3. Set `thg_translation.txt` beside the executable to `english` (default
-   `japanese`), or choose TRANSLATION = ENGLISH in the in-game settings menu
-   (Escape). The menu row shows "NEXT LAUNCH" when you change it.
-4. Restart the game. `THG_TRANSLATION=english` overrides the file for testing.
-
-The switch applies at boot for the whole session. It works for both a new game
-and a loaded save; save states store guest state, not ROM text. A save state
-made with one language does not match the other language at the text layers.
-
-The base ROM is 3 MiB. Records in the IPS that expand the image beyond 3 MiB
-(1 MiB of overflow script banks) are skipped.
-
-Known defect: the English translation garbles the screen in this recomp. Save
-state slot 4 shows random static across VRAM after the first dialogue box
-("Get up! I 'get up!' Lazu..."). The same garbling happens with the full 4 MiB
-patch applied and with a separate build regenerated from the translated ROM;
-title credits and name entry also overlap. The translation's font/text
-rendering does not work with the recomp PPU path. Use Japanese (the default)
-for play.
-
-Credit:
-- "Treasure Hunter G" English Post Beta 2 by Metalhawk's Translations and
-  obsolete translation, Romhacking.net translation 490
-  (<https://www.romhacking.net/translations/490/>).
-- Lone Wolf's Herman's Cave addendum (translation 5720) is not needed for
-  Post Beta 2; it targets earlier versions of the translation.
+The Japanese base ROM is the only supported image. We evaluated
+"Treasure Hunter G" English Post Beta 2 by Metalhawk's Translations and
+obsolete translation (<https://www.romhacking.net/translations/490/>), but its
+font and text rendering is incompatible with this recomp, so the port stays
+Japanese-only.
 
 ## Optional visual features
 
@@ -154,7 +122,7 @@ than mis-executing ten frames in.
 |---|---|
 | `recomp/` | Analysis input: `bank*.cfg`, `symbols.toml`, generated `funcs.h` |
 | `rom_identity.txt` | ROM digests — read by the build, `tools/regen.sh` and CI |
-| `src/` | Title host code: `main.c`, `game_rtl.c`, `thg_motion.c`, `thg_translation.c`, `host_contract.c` |
+| `src/` | Title host code: `main.c`, `game_rtl.c`, `thg_motion.c`, `host_contract.c` |
 | `src/gen/` | Generated C. Never committed — regenerate locally |
 | `snesrecomp/` | Framework submodule (owns `lib/recomp-net`, `lib/retcomm-rbengine`) |
 | `tools/` | `regen.sh` — the ROM → C pipeline |
