@@ -106,13 +106,27 @@ void ThgWidescreenAfterConfig(void)
   }
 }
 
-static void ModGet(void *context, SnesWidescreenSettings *out)
+void ThgWidescreenGet(struct SnesWidescreenSettings *out)
 {
-  (void)context;
   if (!out) return;
   out->enabled = g_widescreen != 0;
   out->aspect = g_aspect;
   out->hud_anchored = 0;
+}
+
+void ThgPrepareFrame(int drawable_w, int drawable_h, int *frame_w, int *frame_h)
+{
+  SnesWidescreenSettings settings;
+  ThgWidescreenGet(&settings);
+  *frame_w = SnesWidescreenFrameWidth(&settings, drawable_w, drawable_h,
+                                     256, 224, 1024);
+  *frame_h = 224;
+}
+
+static void ModGet(void *context, SnesWidescreenSettings *out)
+{
+  (void)context;
+  ThgWidescreenGet(out);
 }
 
 static int ModApply(void *context, const SnesWidescreenSettings *settings)

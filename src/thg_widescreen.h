@@ -36,6 +36,10 @@
 /* Called after config.ini (+config.local.ini) is parsed and before the
  * launcher or the first frame: load the saved choice. */
 void ThgWidescreenAfterConfig(void);
+void ThgWidescreenGet(struct SnesWidescreenSettings *out);
+
+/* This frame's widened PPU width, or 256 when Widescreen is off. */
+void ThgPrepareFrame(int drawable_w, int drawable_h, int *frame_w, int *frame_h);
 
 /* The host's mod declaration for the in-game settings menu. */
 const struct SnesWidescreenMod *ThgWidescreenMod(void);

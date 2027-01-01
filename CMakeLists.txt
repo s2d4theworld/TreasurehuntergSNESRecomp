@@ -36,14 +36,15 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
     "Mod package loader + trusted plugins (required for every title)" FORCE)
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
-# The Widescreen setting (Phase 1 plumbing; the widening is Phase 3).
+# The Widescreen setting and the widening hooks live in src/thg_widescreen.c.
 add_executable(TreasurehuntergSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
+    src/thg_widescreen.c
+    src/thg_motion.c
     src/host_contract.c
     src/game_rtl.c
     src/gen_stubs.c
-    src/thg_widescreen.c
 )
 
 # ROM identity. rom_identity.txt is the one place the digests live: the build
@@ -76,6 +77,11 @@ snesrecomp_target_generated_code(TreasurehuntergSNESRecomp ${CMAKE_SOURCE_DIR}/s
 # it is now also enforced: a project with packages that never calls this fails
 # to configure.
 snesrecomp_target_mod_catalog(TreasurehuntergSNESRecomp ${CMAKE_SOURCE_DIR}/mods/preloaded)
+# The toolkit's GLSL presets (CRT Soft, LCD Grid, Sharp, Warm Composite,
+# HQ2x/3x/4x, xBRZ) staged beside the exe in assets/shaders; chosen in the
+# in-game settings menu (Escape) or config.ini [Graphics] Shader.  Empty
+# Shader = the original picture, no filter.
+snesrecomp_target_shader_presets(TreasurehuntergSNESRecomp)
 # Any other directory the game reads exe-relative (a translations/ table, ...)
 # is staged with snesrecomp_target_stage_dir, never with a separate ALL target.
 
