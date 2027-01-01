@@ -29,8 +29,12 @@
 #include "game_rtl.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 #include "thg_motion.h"               /* smooth motion, camera part (Phase 5) */
+#include "thg_translation.h"          /* optional English translation switch */
 
-static void ThgOnMachineReady(void) { ThgMotionOnMachineReady(); }
+static void ThgOnMachineReady(void) {
+  ThgTranslationOnMachineReady();
+  ThgMotionOnMachineReady();
+}
 static void ThgOnShutdown(void) { ThgMotionOnShutdown(); }
 
 #ifndef __ANDROID__
@@ -88,6 +92,7 @@ static const SnesDesktopHostGame kGameHost = {
     .draw_frame_scaled   = ThgMotionDrawFrameScaled,
     .on_machine_ready    = ThgOnMachineReady,
     .on_shutdown         = ThgOnShutdown,
+    .prepare_rom         = ThgTranslationPrepareRom,
 };
 
 #ifndef __ANDROID__
