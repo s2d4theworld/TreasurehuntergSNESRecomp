@@ -27,6 +27,15 @@ if(NOT EXISTS "${SNESRECOMP_ROOT}/runner/runner.cmake")
         "snesrecomp submodule missing at ${SNESRECOMP_ROOT}.\n"
         "Run: git submodule update --init --recursive")
 endif()
+# The framework's headless codegen host (--companion-build) needs recomp-ui's
+# C ABI header. No GUI launcher is compiled into this title.
+set(RECOMP_UI_ROOT "${CMAKE_SOURCE_DIR}/recomp-ui" CACHE PATH
+    "Path to the recomp-ui checkout used for the codegen host header")
+if(NOT EXISTS "${RECOMP_UI_ROOT}/src/recomp_launcher.h")
+    message(FATAL_ERROR
+        "recomp-ui missing at ${RECOMP_UI_ROOT}.\n"
+        "Run: git submodule update --init --recursive")
+endif()
 # Mod packages are part of every project, not an option. The launcher's Mods
 # page, the .snesmod loader, the trusted-plugin registry and netplay's mod-set
 # gate all hang off this one switch; a build without it cannot exchange mods
@@ -38,6 +47,8 @@ include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
 add_executable(TreasurehuntergSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
+    ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c
+    src/codegen_host_link_shim.c
     src/main.c
     src/thg_motion.c
     src/thg_translation.c
@@ -89,6 +100,8 @@ snesrecomp_target_stage_dir(TreasurehuntergSNESRecomp
 
 target_include_directories(TreasurehuntergSNESRecomp PRIVATE
     ${SNESRECOMP_RUNNER_INCLUDE_DIRS}
+    ${SNESRECOMP_ROOT}/host
+    ${RECOMP_UI_ROOT}/src
     # common_rtl.c includes "config.h": the desktop key-map / Config contract
     # the framework host supplies (snesrecomp_target_desktop_host below).
     ${SNESRECOMP_ROOT}/runner/src/desktop
@@ -99,7 +112,18 @@ target_link_libraries(TreasurehuntergSNESRecomp PRIVATE ${SNESRECOMP_RUNNER_LIBR
 target_compile_definitions(TreasurehuntergSNESRecomp PRIVATE
     SNES_GAME_VERSION="${SNESRECOMP_BUILD_VERSION}"
     SNES_GAME_TITLE="treasurehunterg"
+    # The framework gates --companion-build on RECOMP_LAUNCHER in host_main.c,
+    # even though its implementation has no GUI dependency. This title has no
+    # GUI launcher, so enable the flag and include the header explicitly.
+    SNESRECOMP_HOST_HAS_CODEGEN=1
 )
+if(MSVC)
+    set_source_files_properties(${SNESRECOMP_ROOT}/runner/src/desktop/host_main.c
+        PROPERTIES COMPILE_OPTIONS "/FI${CMAKE_SOURCE_DIR}/src/codegen_host_link_shim.h")
+else()
+    set_source_files_properties(${SNESRECOMP_ROOT}/runner/src/desktop/host_main.c
+        PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_SOURCE_DIR}/src/codegen_host_link_shim.h")
+endif()
 snesrecomp_target_sdl(TreasurehuntergSNESRecomp)
 
 # The desktop host: launcher flow, ROM resolution, config.ini + [KeyMap],

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Treasure Hunter G",
+  "repo": "s2d4theworld/TreasurehuntergSNESRecomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Japanese copy of Treasure Hunter G for Super Nintendo (.sfc or .smc).",
+      "help": "Use a headerless 3 MiB dump. No ROM ships with this recomp.",
+      "formats": [
+        { "type": "file", "extensions": ["sfc", "smc"] }
+      ],
+      "dumps": [
+        {
+          "name": "Treasure Hunter G (Japan)",
+          "size": 3145728,
+          "crc32": "3cceed49"
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": ["TreasurehuntergSNESRecomp.exe", "TreasurehuntergSNESRecomp"],
+    "args": ["--companion-build", "--rom", "{input:game}"],
+    "label": "Generate and compile the game from your ROM"
+  },
+  "start": {
+    "program": ["build/TreasurehuntergSNESRecomp.exe", "build/TreasurehuntergSNESRecomp"],
+    "args": ["--rom", "{input:game}"],
+    "opens": "game"
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{install}/build/config.ini" }],
+      "new": {
+        "Graphics/Fullscreen": "0",
+        "Graphics/DisplayAspect": "4:3",
+        "Graphics/LinearFiltering": "0",
+        "Graphics/ColorFilter": "none"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "choices": [
+        { "label": "Windowed", "set": { "Graphics/Fullscreen": "0" } },
+        { "label": "Fullscreen", "set": { "Graphics/Fullscreen": "1" } }
+      ],
+      "defaults": { "Graphics/Fullscreen": "0" }
+    },
+    {
+      "id": "pixel_shape",
+      "label": "Pixel shape",
+      "help": "4:3 shows the original picture.",
+      "choices": [
+        { "label": "4:3 (original)", "set": { "Graphics/DisplayAspect": "4:3" } },
+        { "label": "8:7 (square pixels)", "set": { "Graphics/DisplayAspect": "8:7" } },
+        { "label": "1:1 (square frame)", "set": { "Graphics/DisplayAspect": "1:1" } }
+      ],
+      "defaults": { "Graphics/DisplayAspect": "4:3" }
+    },
+    {
+      "id": "smoothing",
+      "label": "Smoothing",
+      "choices": [
+        { "label": "Off (original)", "set": { "Graphics/LinearFiltering": "0" } },
+        { "label": "On", "set": { "Graphics/LinearFiltering": "1" } }
+      ],
+      "defaults": { "Graphics/LinearFiltering": "0" }
+    },
+    {
+      "id": "color_filter",
+      "label": "Colour filter",
+      "choices": [
+        { "label": "None", "set": { "Graphics/ColorFilter": "none" } },
+        { "label": "Protanopia", "set": { "Graphics/ColorFilter": "protan" } },
+        { "label": "Deuteranopia", "set": { "Graphics/ColorFilter": "deutan" } },
+        { "label": "Tritanopia", "set": { "Graphics/ColorFilter": "tritan" } }
+      ],
+      "defaults": { "Graphics/ColorFilter": "none" }
+    }
+  ],
+  "saves": ["{install}/build/saves"],
+  "folders": {
+    "game": [{ "path": "{install}/build" }],
+    "logs": [{ "path": "{install}/build/logs" }],
+    "mods": [{ "path": "{install}/build/mods" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Saves", "help": "Your game saves and save states.", "open": "saves" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ]
+}

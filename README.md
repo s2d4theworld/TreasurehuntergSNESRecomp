@@ -109,6 +109,19 @@ dispatch miss is a missing indirect code target; fix it before anything else.
 `tools/regen.sh` refuses to run against anything else, so a mismatched
 revision fails immediately instead of producing subtly wrong output.
 
+## RecompLauncher
+
+`recomplauncher.json` at the repo root describes the setup-host flow for
+[RecompLauncher](https://recomplauncher.com): it asks for the player's own
+Japanese ROM, runs `--companion-build` to generate and compile the game, then
+starts `build/TreasurehuntergSNESRecomp[.exe]` directly. The `recomp-ui`
+submodule supplies the C ABI header that the framework's headless codegen host
+needs; no GUI launcher is compiled into this title.
+
+The setup packager stages every tracked file, so a new release that includes
+`recomplauncher.json` carries it at the top of the zip next to the setup
+executable.
+
 ## Build
 
 ```sh
@@ -155,6 +168,7 @@ than mis-executing ten frames in.
 | `snesrecomp/` | Framework submodule (owns `lib/recomp-net`, `lib/retcomm-rbengine`) |
 | `tools/` | `regen.sh` — the ROM → C pipeline |
 | `scripts/` | `package_release.sh` — player-facing zip |
+| `recomplauncher.json` | Setup-host manifest for RecompLauncher Easy Setup |
 | `framework_pins.txt` | Exact framework commits this project pins |
 
 ## Working rules
