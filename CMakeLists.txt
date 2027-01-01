@@ -83,6 +83,9 @@ snesrecomp_target_mod_catalog(TreasurehuntergSNESRecomp ${CMAKE_SOURCE_DIR}/mods
 snesrecomp_target_shader_presets(TreasurehuntergSNESRecomp)
 # Any other directory the game reads exe-relative (a translations/ table, ...)
 # is staged with snesrecomp_target_stage_dir, never with a separate ALL target.
+# translations/ ships only this README; the player supplies THG.IPS there.
+snesrecomp_target_stage_dir(TreasurehuntergSNESRecomp
+    ${CMAKE_SOURCE_DIR}/translations translations)
 
 target_include_directories(TreasurehuntergSNESRecomp PRIVATE
     ${SNESRECOMP_RUNNER_INCLUDE_DIRS}
