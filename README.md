@@ -3,30 +3,68 @@
 A native recompilation of **treasurehunterg** (JPN), built on
 [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
 
-_Add a short description here._
-
-
-
 > **You must legally own a copy of the game.** No ROM data is distributed with
 > this project, in the repository or in any release. The recompiled C is
 > generated locally from your own copy and is never committed.
 
 ## Status
 
-Scaffolded on 2026-12-26 — **not yet a working port.** The layout, build,
-regeneration pipeline, CI, and packaging are wired up; the game does not run
-until the host work in `src/game_rtl.c` is done. See
-[Porting from here](#porting-from-here).
+The port boots and runs. The game plays at its original 4:3 presentation with
+all graphical tweaks off. Optional filters and smooth motion are available in
+the in-game settings menu (Escape); every switch defaults off.
+
+Visual checks of the optional filters and smooth motion passed on the
+144 Hz desktop. Gameplay coverage through the smoke routes and first-field
+checks is accepted.
+
+## Shipped defaults
+
+| Setting | Default |
+|---|---|
+| Shader | empty (no preset) |
+| Colour filter | none |
+| Smoothing (`LinearFiltering`) | off |
+| Pixel shape (`DisplayAspect`) | 4:3 |
+| `NoSpriteLimits` | 0 (original limits) |
+| `FrameBlend` | 0 |
+| Smooth motion (`thg_smooth_motion.txt`) | off |
+
+With these defaults, the present path shows the original picture. Picture
+filters and smooth motion change presentation only. They do not change
+simulation, collision, AI, RNG or save data.
+
+## Optional visual features
+
+- Picture filters: SHADER presets (CRT soft, LCD grid, sharp, warm composite,
+  HQ2x/HQ3x/HQ4x, xBRZ), COLOUR FILTER + FILTER STRENGTH, SMOOTHING,
+  PIXEL SHAPE (4:3 / 8:7 / 1:1), and the settings PREVIEW split.
+- Smooth motion (`src/thg_motion.c`): camera and OAM sprite in-betweens on
+  displays faster than 60 Hz. Default off. The setting lives in
+  `thg_smooth_motion.txt` beside the executable. Test aids: `THG_MOTION=0/1`,
+  `THG_MOTION_HZ`, `THG_MOTION_K`. The framework disables the interpolation
+  surface while a Shader is selected.
+
+## Baseline gate
+
+The baseline gate protects authenticity. Run it before a presentation change
+and again after the change:
+
+1. Capture fixed frames with every optional switch off: title, opening, menu,
+   field, dungeon, battle. Use the original 4:3 geometry.
+2. Record frame hashes, dispatch misses, S-CPU native share, and performance.
+3. Re-run the same capture after the change with the same config.
+4. Require bit-identical frames with all switches off, 0 dispatch misses, and
+   unchanged WRAM at route checkpoints.
+
+A presentation change that alters the off-state frame fails this gate. A
+dispatch miss is a missing indirect code target; fix it before anything else.
 
 ## ROM identity
 
 | | |
 |---|---|
 | File | `treasurehunterg.sfc` |
-| Publisher | — |
-| Developer | — |
-| Year | — |
-| Mapping | lorom |
+| Mapping | LoROM |
 | Region | JPN (Japan) |
 | Coprocessor | none |
 | CRC32 | `3cceed49` |
@@ -46,9 +84,9 @@ cmake --build build -j
 
 The ROM does not have to live in the repository — keeping it on your own
 drive is the better habit, and `SNESRECOMP_ROM` sets the path once for a
-shell. Without either, `tools/regen.sh` finds `treasurehunterg.sfc` at the repo root,
-then the path the setup wizard recorded in `rom.cfg`; `.gitignore` blocks
-both from ever being committed.
+shell. Without either, `tools/regen.sh` finds `treasurehunterg.sfc` at the repo
+root, then the path the setup wizard recorded in `rom.cfg`; `.gitignore`
+blocks both from ever being committed.
 
 `tools/regen.sh` verifies the ROM, generates `src/gen/*.c`, and re-syncs
 `recomp/funcs.h`. Re-run it whenever you change anything under `recomp/`.
@@ -72,36 +110,24 @@ than mis-executing ten frames in.
 
 ## Layout
 
-| Path | What lives there |
+| Path | What lives here |
 |---|---|
 | `recomp/` | Analysis input: `bank*.cfg`, `symbols.toml`, generated `funcs.h` |
 | `rom_identity.txt` | ROM digests — read by the build, `tools/regen.sh` and CI |
-| `src/` | Host code you own: `main.c`, `game_rtl.c` |
+| `src/` | Title host code: `main.c`, `game_rtl.c`, `thg_motion.c`, `host_contract.c` |
 | `src/gen/` | Generated C. Never committed — regenerate locally |
 | `snesrecomp/` | Framework submodule (owns `lib/recomp-net`, `lib/retcomm-rbengine`) |
 | `tools/` | `regen.sh` — the ROM → C pipeline |
 | `scripts/` | `package_release.sh` — player-facing zip |
-| `framework_pins.txt` | Exact framework commits this project was scaffolded against |
+| `framework_pins.txt` | Exact framework commits this project pins |
 
-## Porting from here
+## Working rules
 
-The scaffold stops where the game-specific work starts. In rough order:
-
-1. **Make it boot.** `src/game_rtl.c` holds the frame driver. It starts on
-   the framework's beam-aligned driver (`snesrecomp/runner/src/beam_frame_driver.h`):
-   one frame per PPU field, interrupts taken where the beam latches them,
-   the field rasterized from the raster journal. A title whose main loop it
-   does not fit replaces those calls with its own driver.
-2. **Name things.** Add entries to `recomp/symbols.toml` as you identify
-   routines, then re-run `tools/regen.sh`. Set `emit = true` to promote one
-   into ahead-of-time analysis; leave it false to keep it interpreted.
-   Regen synchronizes the marked blocks in each bank cfg, creating missing
-   configs. Only proven variants become AOT code. See `recomp/README.md`.
-3. **Resolve dispatch misses.** After every run, deal with unresolved
-   indirect targets before anything else — they are the reason a port
-   diverges, and they are cheap to fix early.
-4. **Never synthesise a result** to get past uncovered code, and never edit
-   `src/gen/` by hand. Fix the config or the framework and regenerate.
+1. Edit `recomp/` or `src/`, never `src/gen/`. Regenerate after analysis edits.
+2. Resolve dispatch misses before any other work.
+3. Never synthesise a result to pass uncovered code.
+4. Run the baseline gate after any presentation change.
+5. Keep the ROM, generated C, saves and states out of git and releases.
 
 ## Multiplayer
 
