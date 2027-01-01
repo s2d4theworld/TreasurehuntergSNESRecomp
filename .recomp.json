@@ -1,13 +1,21 @@
 {
   "$schema": "https://recomp.fyi/schema/v1.json",
-  "game": "treasurehunterg",
+  "game": "Treasure Hunter G",
   "system": "SNES",
   "type": "recomp",
-  "toolchain": "snesrecomp",
-  "status": "exploring",
+  "toolchain": "Snesrecomp",
+  "status": "playable",
   "project": "TreasurehuntergSNESRecomp",
   "original": {
     "region": "JPN",
-    "sha1": "2fd4acdf34424a85b9371ab9bf0438de1d8f72c5"
-  }
+    "sha1": "2fd4acdf34424a85b9371ab9bf0438de1d8f72c5",
+    "crc32": "3cceed49",
+    "size": 3145728
+  },
+  "approach": "Static 65816-to-C recompilation on snesrecomp, with a runtime-guarded optional English translation switch",
+  "maintainers": [
+    { "name": "s2d4theworld", "link": "https://github.com/s2d4theworld" }
+  ],
+  "tags": ["snesrecomp", "Japanese", "English translation"],
+  "notes": "Japanese base image verified by rom_identity.txt. Optional Metalhawk's English Translation (Post Beta 2, RHDN 490) applies a player-supplied IPS patch to a padded in-memory image at boot. Ships with original 4:3 presentation and all visual tweaks off by default."
 }
