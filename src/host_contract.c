@@ -5,7 +5,7 @@
  * deliberately left for the host to define. The framework's desktop host
  * (snesrecomp_target_desktop_host in CMakeLists.txt) defines the ones that
  * depend on the frontend -- Die, RtlApuLock/RtlApuUnlock, g_spc_player,
- * RtlDrawPpuFrame, MkDir, ChangeWindowScale and the widescreen globals.
+ * RtlDrawPpuFrame, MkDir and ChangeWindowScale.
  *
  * What is left is the trace contract: the debug_on_* hooks the generated code
  * calls on every block entry and WRAM write. They belong to the trace build

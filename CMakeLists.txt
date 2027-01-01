@@ -36,11 +36,9 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
     "Mod package loader + trusted plugins (required for every title)" FORCE)
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
-# The Widescreen setting and the widening hooks live in src/thg_widescreen.c.
 add_executable(TreasurehuntergSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
-    src/thg_widescreen.c
     src/thg_motion.c
     src/host_contract.c
     src/game_rtl.c

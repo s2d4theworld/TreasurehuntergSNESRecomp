@@ -36,6 +36,5 @@
 
 # Local run data: saves, states, captures, configs and logs
 /run-*/
-/launch_widescreen.vbs
 
 .DS_Store
