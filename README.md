@@ -56,8 +56,15 @@ and a loaded save; save states store guest state, not ROM text. A save state
 made with one language does not match the other language at the text layers.
 
 The base ROM is 3 MiB. Records in the IPS that expand the image beyond 3 MiB
-(1 MiB of overflow script banks) are skipped, so late-game text that uses those
-banks may stay incomplete. Title, opening, and early field text render cleanly.
+(1 MiB of overflow script banks) are skipped.
+
+Known defect: the English translation garbles the screen in this recomp. Save
+state slot 4 shows random static across VRAM after the first dialogue box
+("Get up! I 'get up!' Lazu..."). The same garbling happens with the full 4 MiB
+patch applied and with a separate build regenerated from the translated ROM;
+title credits and name entry also overlap. The translation's font/text
+rendering does not work with the recomp PPU path. Use Japanese (the default)
+for play.
 
 Credit:
 - "Treasure Hunter G" English Post Beta 2 by Metalhawk's Translations and
