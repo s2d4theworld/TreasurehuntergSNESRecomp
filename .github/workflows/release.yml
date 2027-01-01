@@ -1,0 +1,188 @@
+name: Release setup pack
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build
+        required: true
+        default: main
+        type: string
+      publish:
+        description: Attach the packages to the GitHub Release for this ref
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    name: Linux x64 setup pack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y cmake ninja-build clang \
+            libsdl2-dev libgl1-mesa-dev libcurl4-openssl-dev python3
+
+      - name: Configure setup host
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-setup -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSNESRECOMP_SETUP_HOST=ON
+
+      - name: Build setup host
+        run: cmake --build build-setup --parallel "$(nproc)"
+
+      - name: Package setup pack
+        run: |
+          set -euo pipefail
+          # Pinned framework packager expects assets/fonts; the host does not load fonts.
+          mkdir -p build-setup/assets/fonts
+          bash scripts/package_release.sh build-setup linux-x64
+
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          python3 - dist/treasurehunterg-*-linux-x64.zip <<'PY'
+          import glob, sys, zipfile
+          paths = glob.glob(sys.argv[1])
+          assert len(paths) == 1, paths
+          names = zipfile.ZipFile(paths[0]).namelist()
+          bad = [n for n in names if any(w in n.lower() for w in
+                 ('.sfc', '.smc', '.ips', '.sav', 'src/gen/', 'funcs.h'))]
+          if bad:
+              raise SystemExit(f'forbidden files in package: {bad[:5]}')
+          print('package verified:', len(names), 'entries')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treasurehunterg-setup-linux-x64
+          path: dist/treasurehunterg-*-linux-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-x64:
+    name: Windows x64 setup pack
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-python
+            mingw-w64-x86_64-rust
+
+      # Native Windows Python needs C:/ paths, not MSYS /c/ paths.
+      - name: Install Python path shim
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/python3" <<'EOF'
+          #!/usr/bin/env bash
+          REAL="$(cygpath -w /mingw64/bin/python3.exe)"
+          args=()
+          for a in "$@"; do
+            case "$a" in /c/*) a="C:${a#/c}" ;; esac
+            args+=("$a")
+          done
+          exec "$REAL" "${args[@]}"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/python3"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Configure setup host
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-setup -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSNESRECOMP_SETUP_HOST=ON \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++
+
+      - name: Build setup host
+        run: cmake --build build-setup --parallel "$(nproc)"
+
+      - name: Package setup pack
+        run: |
+          set -euo pipefail
+          # Pinned framework packager expects assets/fonts; the host does not load fonts.
+          mkdir -p build-setup/assets/fonts
+          PATH="$RUNNER_TEMP/bin:$PATH" bash scripts/package_release.sh build-setup windows-x64
+
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          PATH="$RUNNER_TEMP/bin:$PATH" python3 - dist/treasurehunterg-*-windows-x64.zip <<'PY'
+          import glob, sys, zipfile
+          paths = glob.glob(sys.argv[1])
+          assert len(paths) == 1, paths
+          names = zipfile.ZipFile(paths[0]).namelist()
+          bad = [n for n in names if any(w in n.lower() for w in
+                 ('.sfc', '.smc', '.ips', '.sav', 'src/gen/', 'funcs.h'))]
+          if bad:
+              raise SystemExit(f'forbidden files in package: {bad[:5]}')
+          print('package verified:', len(names), 'entries')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treasurehunterg-setup-windows-x64
+          path: dist/treasurehunterg-*-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Attach packages to release
+    needs: [linux-x64, windows-x64]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: treasurehunterg-setup-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" dist/*.zip --repo "$GITHUB_REPOSITORY" --clobber
