@@ -27,15 +27,6 @@ if(NOT EXISTS "${SNESRECOMP_ROOT}/runner/runner.cmake")
         "snesrecomp submodule missing at ${SNESRECOMP_ROOT}.\n"
         "Run: git submodule update --init --recursive")
 endif()
-# The framework's headless codegen host (--companion-build) needs recomp-ui's
-# C ABI header. No GUI launcher is compiled into this title.
-set(RECOMP_UI_ROOT "${CMAKE_SOURCE_DIR}/recomp-ui" CACHE PATH
-    "Path to the recomp-ui checkout used for the codegen host header")
-if(NOT EXISTS "${RECOMP_UI_ROOT}/src/recomp_launcher.h")
-    message(FATAL_ERROR
-        "recomp-ui missing at ${RECOMP_UI_ROOT}.\n"
-        "Run: git submodule update --init --recursive")
-endif()
 # Mod packages are part of every project, not an option. The launcher's Mods
 # page, the .snesmod loader, the trusted-plugin registry and netplay's mod-set
 # gate all hang off this one switch; a build without it cannot exchange mods
@@ -101,7 +92,6 @@ snesrecomp_target_stage_dir(TreasurehuntergSNESRecomp
 target_include_directories(TreasurehuntergSNESRecomp PRIVATE
     ${SNESRECOMP_RUNNER_INCLUDE_DIRS}
     ${SNESRECOMP_ROOT}/host
-    ${RECOMP_UI_ROOT}/src
     # common_rtl.c includes "config.h": the desktop key-map / Config contract
     # the framework host supplies (snesrecomp_target_desktop_host below).
     ${SNESRECOMP_ROOT}/runner/src/desktop

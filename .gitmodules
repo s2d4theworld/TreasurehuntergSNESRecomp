@@ -2,6 +2,3 @@
 	path = snesrecomp
 	url = https://github.com/s2d4theworld/snesrecomp.git
 	branch = thg-pin
-[submodule "recomp-ui"]
-	path = recomp-ui
-	url = https://github.com/RetroPortingToolKit/recomp-ui.git

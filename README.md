@@ -114,9 +114,9 @@ revision fails immediately instead of producing subtly wrong output.
 `recomplauncher.json` at the repo root describes the setup-host flow for
 [RecompLauncher](https://recomplauncher.com): it asks for the player's own
 Japanese ROM, runs `--companion-build` to generate and compile the game, then
-starts `build/TreasurehuntergSNESRecomp[.exe]` directly. The `recomp-ui`
-submodule supplies the C ABI header that the framework's headless codegen host
-needs; no GUI launcher is compiled into this title.
+starts `build/TreasurehuntergSNESRecomp[.exe]` directly. A small title-owned
+ABI shim (`src/recomp_launcher.h`, `src/codegen_host_link_shim.c/.h`) lets the
+framework's headless codegen host build without adding the GUI launcher.
 
 The setup packager stages every tracked file, so a new release that includes
 `recomplauncher.json` carries it at the top of the zip next to the setup
