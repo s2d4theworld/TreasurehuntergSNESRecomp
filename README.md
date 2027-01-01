@@ -1,5 +1,8 @@
 # treasurehunterg Recomp
 
+![Treasure Hunter G title screen](docs/assets/cover.png)
+![Treasure Hunter G English gameplay](docs/assets/gameplay.png)
+
 A native recompilation of **treasurehunterg** (JPN), built on
 [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
 
