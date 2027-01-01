@@ -25,7 +25,7 @@ jobs:
     name: Linux x64 setup pack
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
           submodules: recursive
@@ -38,8 +38,13 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y cmake ninja-build clang \
-            libsdl2-dev libgl1-mesa-dev libcurl4-openssl-dev python3
+          sudo apt-get install -y cmake ninja-build clang python3 \
+            libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev \
+            libegl1-mesa-dev libwayland-dev libdecor-0-dev libudev-dev \
+            libdbus-1-dev libibus-1.0-dev libpipewire-0.3-dev \
+            libvulkan-dev glslc libcurl4-openssl-dev
 
       - name: Configure setup host
         run: |
@@ -73,7 +78,7 @@ jobs:
           print('package verified:', len(names), 'entries')
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: treasurehunterg-setup-linux-x64
           path: dist/treasurehunterg-*-linux-x64.zip
@@ -87,7 +92,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
           submodules: recursive
@@ -158,7 +163,7 @@ jobs:
           print('package verified:', len(names), 'entries')
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: treasurehunterg-setup-windows-x64
           path: dist/treasurehunterg-*-windows-x64.zip
@@ -173,7 +178,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: treasurehunterg-setup-*
           path: dist
