@@ -4,7 +4,7 @@
   "system": "SNES",
   "type": "recomp",
   "toolchain": "Snesrecomp",
-  "status": "playable",
+  "status": "released",
   "project": "TreasurehuntergSNESRecomp",
   "original": {
     "region": "JPN",
